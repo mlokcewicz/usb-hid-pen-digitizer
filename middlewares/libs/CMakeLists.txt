@@ -31,12 +31,3 @@ aux_source_directory(FreeRTOS-KernelPatchedSSV FREERTOS_KERNEL_PATCHED_SRC)
 aux_source_directory(FreeRTOS-KernelPatchedSSV/portable/GCC/ARM_CM4F FREERTOS_KERNEL_PATCHED_SRC)
 list(APPEND FREERTOS_KERNEL_PATCHED_SRC FreeRTOS-KernelPatchedSSV/portable/MemMang/heap_4.c)
 target_sources(freertos_kernel_patched PRIVATE ${FREERTOS_KERNEL_PATCHED_SRC})
-
-# fatfs target
-add_library(fatfs STATIC)
-
-target_include_directories(fatfs PUBLIC ff15/source)
-target_sources(fatfs PUBLIC
-    ff15/source/ff.c
-    ff15/source/ffunicode.c 
-)
