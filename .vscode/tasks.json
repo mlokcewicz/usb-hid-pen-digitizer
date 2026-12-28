@@ -42,7 +42,7 @@
         {
             "label": "flash jlink",
             "type": "shell",
-            "command": "jlink -if swd -speed 4000 -device STM32F429ZI -commanderscript .vscode/flash.jlink",
+            "command": "jlink -if swd -speed 15000 -device STM32F429ZI -commanderscript .vscode/flash.jlink",
         },
     ]
 }

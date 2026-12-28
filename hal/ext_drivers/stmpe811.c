@@ -134,13 +134,13 @@ bool stmpe811_get_data(struct stmpe811_obj *obj, uint16_t *x, uint16_t *y)
     *x = ((data[0] << 4) | (data[1] >> 4)) & 0xFFF;
     *y = ((data[1] << 8) | data[2]) & 0xFFF;
 
-    fifo_status = 1;    
-    if (!obj->io_write(STMPE811_REG_FIFO_STA, &fifo_status, sizeof(fifo_status)))
-        return false;
+    // fifo_status = 1;    
+    // if (!obj->io_write(STMPE811_REG_FIFO_STA, &fifo_status, sizeof(fifo_status)))
+    //     return false;
     
-    fifo_status = 0;    
-    if (!obj->io_write(STMPE811_REG_FIFO_STA, &fifo_status, sizeof(fifo_status)))
-        return false;
+    // fifo_status = 0;    
+    // if (!obj->io_write(STMPE811_REG_FIFO_STA, &fifo_status, sizeof(fifo_status)))
+    //     return false;
         
     return true;
 } 

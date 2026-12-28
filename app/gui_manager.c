@@ -13,187 +13,18 @@
 
 #include <lvgl/lvgl.h>
 
-#include <stm32f4xx_hal.h>
+#include <usb_manager.h>
+
+//------------------------------------------------------------------------------
 
 #include <ili9341.h>
 #include <stmpe811.h>
-
-#include <gpio.h>
-#include <exti.h>
-
 #include <ltdc.h>
-#include <dma2d.h>
-
-#include <usb_device.h>
-
-//------------------------------------------------------------------------------
-
 __attribute__((section(".ext_ram"))) uint8_t disp_buf1[ILI9341_ACTIVE_WIDTH * ILI9341_ACTIVE_HEIGHT * 3];
 __attribute__((section(".ext_ram"))) uint8_t disp_buf2[ILI9341_ACTIVE_WIDTH * ILI9341_ACTIVE_HEIGHT * 3];
 
-//------------------------------------------------------------------------------
+extern struct stmpe811_obj stmpe811_1_obj;
 
-static bool ltdc_io_init(void)
-{
-    /* LTDC RGB666 data and timing signals. */
-    GPIO_CONFIG(C, 10, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14); /* R2 */
-    GPIO_CONFIG(B, 0, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 9);   /* R3 */
-    GPIO_CONFIG(A, 11, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14); /* R4 */
-    GPIO_CONFIG(A, 12, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14); /* R5 */
-    GPIO_CONFIG(B, 1, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 9);   /* R6 */
-    GPIO_CONFIG(G, 6, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14);  /* R7 */
-    GPIO_CONFIG(A, 6, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14);  /* G2 */
-    GPIO_CONFIG(G, 10, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 9);  /* G3 */
-    GPIO_CONFIG(B, 10, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14); /* G4 */
-    GPIO_CONFIG(B, 11, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14); /* G5 */
-    GPIO_CONFIG(C, 7, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14);  /* G6 */
-    GPIO_CONFIG(D, 3, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14);  /* G7 */
-    GPIO_CONFIG(D, 6, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14);  /* B2 */
-    GPIO_CONFIG(G, 11, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14); /* B3 */
-    GPIO_CONFIG(G, 12, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 9);  /* B4 */
-    GPIO_CONFIG(A, 3, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14);  /* B5 */
-    GPIO_CONFIG(B, 8, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14);  /* B6 */
-    GPIO_CONFIG(B, 9, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14);  /* B7 */
-    GPIO_CONFIG(A, 4, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14);  /* VSYNC */
-    GPIO_CONFIG(C, 6, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14);  /* HSYNC */
-    GPIO_CONFIG(F, 10, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14); /* ENABLE */
-    GPIO_CONFIG(G, 7, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_VHI, GPIO_PUPD_NONE, 14);  /* DOTCLK */
-
-    return true;
-}
-
-void ltdc_reg_reloaded(void *arg)
-{
-    lv_display_flush_ready((lv_display_t *)arg);
-}
-
-static struct ili9341_obj ili9341_1_obj;
-static SPI_HandleTypeDef hspi5;
-
-static bool ili9341_io_init(void)
-{
-    /* Preload idle levels before enabling the control outputs. */
-    GPIO_SET(C, 2, 1);                                                                   /* CSX */
-    GPIO_SET(D, 12, 1);                                                                  /* RDX */
-    GPIO_SET(D, 13, 1);                                                                  /* WRX/DCX */
-    GPIO_SET(F, 7, 0);                                                                   /* DCX/SCL */
-    GPIO_SET(F, 9, 1);                                                                   /* SDA */
-    GPIO_CONFIG(C, 2, GPIO_MODE_OUT, GPIO_OTYPE_PP, GPIO_OSPEED_HI, GPIO_PUPD_NONE, 0);  /* CSX  - SPI CS */
-    GPIO_CONFIG(D, 12, GPIO_MODE_OUT, GPIO_OTYPE_PP, GPIO_OSPEED_HI, GPIO_PUPD_NONE, 0); /* RDX  - NOT used? */
-    GPIO_CONFIG(D, 13, GPIO_MODE_OUT, GPIO_OTYPE_PP, GPIO_OSPEED_HI, GPIO_PUPD_NONE, 0); /* WRX/DCX Command / parameter? */
-    GPIO_CONFIG(F, 7, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_HI, GPIO_PUPD_NONE, 5);   /* DCX/SCL - SPI5 SCK */
-    GPIO_CONFIG(F, 9, GPIO_MODE_AF, GPIO_OTYPE_PP, GPIO_OSPEED_HI, GPIO_PUPD_NONE, 5);   /* SDA  SPI5 MOSI + MISO */
-    GPIO_CONFIG(D, 11, GPIO_MODE_IN, GPIO_OTYPE_PP, GPIO_OSPEED_LOW, GPIO_PUPD_NONE, 0); /* TE - Tearing out */
-
-    __HAL_RCC_SPI5_CLK_ENABLE();
-
-    hspi5.Instance = SPI5;
-    hspi5.Init.Mode = SPI_MODE_MASTER;
-    hspi5.Init.Direction = SPI_DIRECTION_1LINE;
-    hspi5.Init.DataSize = SPI_DATASIZE_8BIT;
-    hspi5.Init.CLKPolarity = SPI_POLARITY_LOW;
-    hspi5.Init.CLKPhase = SPI_PHASE_1EDGE;
-    hspi5.Init.NSS = SPI_NSS_SOFT;
-    hspi5.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16;
-    hspi5.Init.FirstBit = SPI_FIRSTBIT_MSB;
-    hspi5.Init.TIMode = SPI_TIMODE_DISABLE;
-    hspi5.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
-    hspi5.Init.CRCPolynomial = 10;
-    if (HAL_SPI_Init(&hspi5) != HAL_OK)
-        return false;
-
-    return true;
-}
-
-static void ili9341_io_delay(uint32_t ms)
-{
-    HAL_Delay(ms);
-}
-
-static void ili9341_io_dcx_set(bool state)
-{
-    GPIO_SET(D, 13, state); // DCX
-}
-
-static bool ili9341_io_transmit(uint8_t *data, uint32_t len)
-{
-    GPIO_SET(C, 2, false); // CS
-    
-    bool res = (HAL_SPI_Transmit(&hspi5, data, len, 500) == HAL_OK);
-    
-    GPIO_SET(C, 2, true); // CS
-
-    return res;
-}
-
-//------------------------------------------------------------------------------
-
-static struct stmpe811_obj stmpe811_1_obj;
-static I2C_HandleTypeDef hi2c3;
-SemaphoreHandle_t touch_semph;
-
-static void touch_exti_cb(void)
-{
-    BaseType_t xHigherPriorityTaskWoken = pdFALSE;
-    
-    xSemaphoreGiveFromISR(touch_semph, &xHigherPriorityTaskWoken);
-
-    portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
-}
-
-static bool stmpe811_io_init(void)
-{
-    GPIO_CONFIG(A, 15, GPIO_MODE_IN, GPIO_OTYPE_OD, GPIO_OSPEED_HI, GPIO_PUPD_PU, 0); 
-
-    struct exti_cfg touch_exti_cfg =
-    {
-        .enable = true,
-        .falling_edge = true,
-        .rising_edge = false,
-        .irq_priority = 14,
-        .line = EXTI_LINE15,
-        .port = EXTI_PORT_A,
-        .line_cb = touch_exti_cb,
-    };
-
-    exti_config(&touch_exti_cfg);
-
-    GPIO_CONFIG(C, 9, GPIO_MODE_AF, GPIO_OTYPE_OD, GPIO_OSPEED_HI, GPIO_PUPD_NONE, 4);  
-    GPIO_CONFIG(A, 8, GPIO_MODE_AF, GPIO_OTYPE_OD, GPIO_OSPEED_HI, GPIO_PUPD_NONE, 4); 
-
-    __HAL_RCC_I2C3_CLK_ENABLE();
-
-    hi2c3.Instance = I2C3;
-    hi2c3.Init.ClockSpeed = 100000;
-    hi2c3.Init.DutyCycle = I2C_DUTYCYCLE_2;
-    hi2c3.Init.OwnAddress1 = 0;
-    hi2c3.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
-    hi2c3.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
-    hi2c3.Init.OwnAddress2 = 0;
-    hi2c3.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
-    hi2c3.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
-
-    if (HAL_I2C_Init(&hi2c3) != HAL_OK)
-        return false;
-
-    if (HAL_I2CEx_ConfigAnalogFilter(&hi2c3, I2C_ANALOGFILTER_ENABLE) != HAL_OK)
-        return false;
-
-    if (HAL_I2CEx_ConfigDigitalFilter(&hi2c3, 0) != HAL_OK)
-        return false;
-
-    return true;
-}
-
-static bool stmpe811_io_read(uint8_t reg, uint8_t *data, uint32_t len)
-{
-    return HAL_I2C_Mem_Read(&hi2c3, STMPE811_I2C_ADDR, reg, sizeof(reg), data, len, 5000) == HAL_OK;
-}
-
-static bool stmpe811_io_write(uint8_t reg, uint8_t *data, uint32_t len)
-{
-    return HAL_I2C_Mem_Write(&hi2c3, STMPE811_I2C_ADDR, reg, sizeof(reg), data, len, 5000) == HAL_OK;
-}
 
 //------------------------------------------------------------------------------
 
@@ -248,6 +79,8 @@ static void my_input_read_cb(lv_indev_t * indev, lv_indev_data_t * data)
     data->point.x = ILI9341_ACTIVE_WIDTH - 1 - (ILI9341_ACTIVE_WIDTH * x >> 12);
     data->point.y = ILI9341_ACTIVE_HEIGHT * y >> 12;
 
+    data->continue_reading = true;
+
     char buf[100] = {0};
     sprintf(buf, "X: %ld, Y: %ld      ", data->point.x, data->point.y);
     lv_label_set_text(label, buf);
@@ -269,6 +102,38 @@ static void my_input_read_cb(lv_indev_t * indev, lv_indev_data_t * data)
 }
 
 //------------------------------------------------------------------------------
+SemaphoreHandle_t touch_semph;
+
+void touch_exti_cb(void)
+{
+    BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+    
+    xSemaphoreGiveFromISR(touch_semph, &xHigherPriorityTaskWoken);
+
+    portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+}
+
+void ltdc_reg_reloaded(void *arg)
+{
+    lv_display_flush_ready((lv_display_t *)arg);
+}
+
+void __unused touch_task(void *indev)
+{
+    while (1)
+    {
+        if (xSemaphoreTake(touch_semph, 0) == pdTRUE)
+            {
+                stmpe811_clear_irq(&stmpe811_1_obj);
+    
+                /* Call this anywhere you want to read the input device */
+                lv_lock();
+                lv_indev_read(indev);
+                lv_unlock();
+            }
+    }     
+}
+
 
 bool gui_manager_init(void)
 {
@@ -277,63 +142,9 @@ bool gui_manager_init(void)
 
 bool gui_manager_process(void)
 {
-touch_semph = xSemaphoreCreateBinary();
+    touch_semph = xSemaphoreCreateBinary();
 
-    usb_device_init();
-
-    struct ltdc_cfg ltdc1_cfg = 
-    {
-        .hsync_width = ILI9341_HSYNC_WIDTH,
-        .vsync_height = ILI9341_VSYNC_HEIGHT,
-        .hbp = ILI9341_HBP,
-        .vbp = ILI9341_VBP,
-        .hfp = ILI9341_HFP,
-        .vfp = ILI9341_VFP,
-        .active_width = ILI9341_ACTIVE_WIDTH,
-        .active_height = ILI9341_ACTIVE_HEIGHT,
-        .hsync_active_hi = ILI9341_HSYNC_ACTIVE_HI,
-        .vsync_active_hi = ILI9341_VSYNC_ACTIVE_HI,
-        .de_active_hi = ILI9341_DE_ACTIVE_HI,
-        .pixel_clock_inverted = ILI9341_PIXEL_CLOCK_INVERTED,
-
-        .pixel_format = LTDC_PF_RGB888,
-        .bpp = 3,
-        .frame_buffer_addr = (uint32_t)disp_buf1,
-        .irq_priority = 15,
-        .io_init = ltdc_io_init,
-        .reg_reloaded = ltdc_reg_reloaded,
-    };
-
-    ltdc_init(&ltdc1_cfg);
-
-    struct ili9341_cfg ili9341_1_cfg = 
-    {
-        .io_init = ili9341_io_init,
-        .io_delay = ili9341_io_delay,
-        .dcx_set = ili9341_io_dcx_set,
-        .io_transmit = ili9341_io_transmit,
-    };
-
-    ili9341_init(&ili9341_1_obj, &ili9341_1_cfg);
-
-    struct stmpe811_cfg stmpe811_1_cfg = 
-    {
-        .io_init = stmpe811_io_init,
-        .io_read = stmpe811_io_read,
-        .io_write = stmpe811_io_write,
-
-        .fifo_threshold = 1,
-        .average_ctrl = STMPE811_AC_8_SAMPLES,
-        .touch_detect_delay = STMPE811_TDD_1MS,
-        .settling_time = STMPE811_ST_1MS,
-        .tracking_idx = STMPE811_TI_32,
-
-        .irq_edge_mode = true,
-        .irq_rising_edge_hi_level = false,
-        .irq_en = true,
-    };  
-
-    stmpe811_init(&stmpe811_1_obj, &stmpe811_1_cfg);
+    usb_manager_init();
 
     // while (1) {vTaskDelay(500);};
 
@@ -349,7 +160,7 @@ touch_semph = xSemaphoreCreateBinary();
     lv_indev_set_read_cb(indev, my_input_read_cb); 
 
     /* Update the input device's running mode to LV_INDEV_MODE_EVENT */
-    // lv_indev_set_mode(indev, LV_INDEV_MODE_EVENT);
+    lv_indev_set_mode(indev, LV_INDEV_MODE_EVENT);
 
     label = lv_label_create(lv_screen_active());
     lv_label_set_text(label, "Hello LVGL!");
@@ -366,6 +177,10 @@ touch_semph = xSemaphoreCreateBinary();
     lv_calendar_set_shown_month(calendar, 5);
     lv_calendar_add_header_arrow(calendar);
 
+
+    xTaskCreate(touch_task, "TOUCH", 500, indev, 1, NULL);
+
+
     while (1)
     {
         uint32_t time_till_next = lv_timer_handler();
@@ -375,14 +190,17 @@ touch_semph = xSemaphoreCreateBinary();
             time_till_next = LV_DEF_REFR_PERIOD; /* 33 ms by default in lv_conf.h */
 
         lv_sleep_ms(time_till_next);
+        // (void)time_till_next;
 
-        if (xSemaphoreTake(touch_semph, 0) == pdTRUE)
-        {
-            stmpe811_clear_irq(&stmpe811_1_obj);
+        // if (xSemaphoreTake(touch_semph, 0) == pdTRUE)
+        // {
+        //     stmpe811_clear_irq(&stmpe811_1_obj);
 
-            /* Call this anywhere you want to read the input device */
-            // lv_indev_read(indev);
-        }
+        //     /* Call this anywhere you want to read the input device */
+        //     lv_indev_read(indev);
+        // }
+
+        // vTaskDelay(10);
     }
 }
 

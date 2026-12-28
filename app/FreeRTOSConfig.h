@@ -37,7 +37,7 @@ extern uint32_t SystemCoreClock;
 /* Memory allocation related definitions. */
 #define configSUPPORT_STATIC_ALLOCATION             1
 #define configSUPPORT_DYNAMIC_ALLOCATION            1
-#define configTOTAL_HEAP_SIZE                       24576
+#define configTOTAL_HEAP_SIZE                       32768
 #define configAPPLICATION_ALLOCATED_HEAP            0 // changed from default (1)
 #define configSTACK_ALLOCATION_FROM_SEPARATE_HEAP   0 // changed from default (1)
 
@@ -130,7 +130,7 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine ); // added manual
 
 #define vPortSVCHandler SVC_Handler
 #define xPortPendSVHandler PendSV_Handler
-#define xPortSysTickHandler SysTick_Handler
+#define xPortSysTickHandler SysTick_HandlerRTOS
 
 extern void rts_timer_configure(void);
 extern uint32_t rts_get_time_counter_value(void);

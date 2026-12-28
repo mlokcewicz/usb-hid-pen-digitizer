@@ -10,7 +10,16 @@
 
 //------------------------------------------------------------------------------
 
+#include <stdbool.h>
+
 //------------------------------------------------------------------------------
+
+/// @brief Initializes platform hardware
+/// @return true if initialized correctly 
+bool hal_init(void);
+
+/// @brief Toggles LED
+void hal_led_toggle(void);
 
 //------------------------------------------------------------------------------
 

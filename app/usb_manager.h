@@ -1,12 +1,12 @@
 //------------------------------------------------------------------------------
 
-/// @file usb_device.h
+/// @file usb_manager.h
 /// @note Copyright (C) Michał Łokcewicz. All rights reserved.
 
 //------------------------------------------------------------------------------
 
-#ifndef USB_DEVICE_H_
-#define USB_DEVICE_H_
+#ifndef USB_MANAGER_H_
+#define USB_MANAGER_H_
 
 #ifdef __cplusplus
 extern "C" {
@@ -20,7 +20,7 @@ extern "C" {
 
 /// @brief Initializes USB drivers and stack
 /// @return true if initialized succesfully
-bool usb_device_init(void);
+bool usb_manager_init(void);
 
 //------------------------------------------------------------------------------
 
@@ -28,6 +28,6 @@ bool usb_device_init(void);
 }
 #endif
 
-#endif /* USB_DEVICE_H_ */
+#endif /* USB_MANAGER_H_ */
 
 //------------------------------------------------------------------------------
