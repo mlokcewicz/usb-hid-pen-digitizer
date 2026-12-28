@@ -17,19 +17,6 @@ target_sources(cmsis_device_f4 PRIVATE ${CMSIS_DEVICE_F4_SRC})
 
 target_link_libraries(cmsis_device_f4 cmsis_5)
 
-# freertos_kernel target
-# add_library(freertos_kernel STATIC)
-
-# target_include_directories(freertos_kernel PUBLIC FreeRTOS-Kernel/include)
-# target_include_directories(freertos_kernel PUBLIC FreeRTOS-Kernel/portable/GCC/ARM_CM4F)
-
-# aux_source_directory(FreeRTOS-Kernel FREERTOS_KERNEL_SRC)
-# aux_source_directory(FreeRTOS-Kernel/portable/GCC/ARM_CM4F FREERTOS_KERNEL_SRC)
-# list(APPEND FREERTOS_KERNEL_SRC FreeRTOS-Kernel/portable/MemMang/heap_4.c)
-# target_sources(freertos_kernel PRIVATE ${FREERTOS_KERNEL_SRC})
-
-# set_target_properties(freertos_kernel PROPERTIES EXCLUDE_FROM_ALL True)
-
 # stm32f4hal kernel target
 add_library(stm32f4xx_hal_driver STATIC)
 

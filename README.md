@@ -2,6 +2,13 @@
 
 USB digital pen based on SMT32F29I-DISC1 evaluation board with preview capabilty on 2,4" TFT LCD.
 
+## Capabilities
+
+* USB enumeration as a HID digitizer with pen support
+* Drawing using a touchscreen controlled by the STMPE811
+* Drawing preview on a 2.4-inch TFT LCD driven by LTDC, with the framebuffer stored in external SDRAM
+* Ability to erase previously drawn content
+* GUI built with LVGL and accelerated by DMA2D
 
 ## Tools
 
@@ -21,21 +28,6 @@ USB digital pen based on SMT32F29I-DISC1 evaluation board with preview capabilty
 * stm32-mw-usb-device v2.11.7
 * LVGL v9.6.1
 * SystemView v332
-
-## Apply template
-
-```
-Copy all the files without external/submodule_name
-
-cd external
-
-git submodule add https://github.com/ARM-software/CMSIS_5.git
-git submodule add https://github.com/STMicroelectronics/cmsis_device_l4.git
-git submodule add https://github.com/FreeRTOS/FreeRTOS-Kernel.git
-git submodule add https://github.com/STMicroelectronics/stm32l4xx_hal_driver.git
-
-git submodule update --init --recursive
-```
 
 ## Build
 
