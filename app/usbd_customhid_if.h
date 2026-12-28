@@ -1,8 +1,8 @@
 /**
   ******************************************************************************
-  * @file    usbd_msc_storage.h
+  * @file    usbd_customhid_if_template.h
   * @author  MCD Application Team
-  * @brief   Header file for the usbd_msc_storage.c file
+  * @brief   Header for usbd_customhid_if_template.c file.
   ******************************************************************************
   * @attention
   *
@@ -17,80 +17,25 @@
   */
 
 /* Define to prevent recursive inclusion -------------------------------------*/
-#ifndef __USBD_MSC_STORAGE_H
-#define __USBD_MSC_STORAGE_H
+#ifndef __USBD_CUSTOMHID_IF_H
+#define __USBD_CUSTOMHID_IF_H
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /* Includes ------------------------------------------------------------------*/
-#include "usbd_msc.h"
+#include "usbd_customhid.h"
 
-/** @addtogroup STM32_USB_DEVICE_LIBRARY
-  * @{
-  */
-
-/** @defgroup USBD_STORAGE
-  * @brief header file for the usbd_msc_storage.c file
-  * @{
-  */
-
-/** @defgroup USBD_STORAGE_Exported_Defines
-  * @{
-  */
-/**
-  * @}
-  */
-
-
-/** @defgroup USBD_STORAGE_Exported_Types
-  * @{
-  */
-
-
-/**
-  * @}
-  */
-
-
-
-/** @defgroup USBD_STORAGE_Exported_Macros
-  * @{
-  */
-
-/**
-  * @}
-  */
-
-/** @defgroup USBD_STORAGE_Exported_Variables
-  * @{
-  */
-extern USBD_StorageTypeDef  USBD_MSC_Template_fops;
-/**
-  * @}
-  */
-
-/** @defgroup USBD_STORAGE_Exported_FunctionsPrototype
-  * @{
-  */
-
-
-/**
-  * @}
-  */
+/* Exported types ------------------------------------------------------------*/
+/* Exported constants --------------------------------------------------------*/
+/* Exported macro ------------------------------------------------------------*/
+/* Exported functions ------------------------------------------------------- */
+extern USBD_CUSTOM_HID_ItfTypeDef USBD_CustomHID_fops;
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* __USBD_MSC_STORAGE_H */
-
-/**
-  * @}
-  */
-
-/**
-  * @}
-  */
+#endif /* __USBD_CUSTOMHID_IF_H */
 

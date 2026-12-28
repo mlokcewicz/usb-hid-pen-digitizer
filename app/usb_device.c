@@ -7,11 +7,10 @@
 
 #include "usb_device.h"
 
-#include <usb_device.h>
 #include <usbd_core.h>
 #include <usbd_desc.h>
-#include <usbd_msc.h>
-#include <usbd_msc_storage.h>
+#include <usbd_customhid.h>
+#include <usbd_customhid_if.h>
 
 //------------------------------------------------------------------------------
 
@@ -25,10 +24,10 @@ bool usb_device_init(void)
     if (USBD_Init(&hUsbDeviceHS, &HS_Desc, DEVICE_HS) != USBD_OK)
         return false;
 
-    if (USBD_RegisterClass(&hUsbDeviceHS, &USBD_MSC) != USBD_OK)
+    if (USBD_RegisterClass(&hUsbDeviceHS, &USBD_CUSTOM_HID) != USBD_OK)
         return false;
 
-    if (USBD_MSC_RegisterStorage(&hUsbDeviceHS, &USBD_MSC_Template_fops) != USBD_OK)
+    if (USBD_CUSTOM_HID_RegisterInterface(&hUsbDeviceHS, &USBD_CustomHID_fops) != USBD_OK)
         return false;
         
     if (USBD_Start(&hUsbDeviceHS) != USBD_OK)

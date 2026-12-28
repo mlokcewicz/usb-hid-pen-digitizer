@@ -32,7 +32,7 @@ add_library(stm32_mw_usb_device STATIC)
 
 target_include_directories(stm32_mw_usb_device PUBLIC 
     stm32-mw-usb-device/Core/Inc
-    stm32-mw-usb-device/Class/MSC/Inc
+    stm32-mw-usb-device/Class/CustomHID/Inc
 )
 
 target_sources(stm32_mw_usb_device PRIVATE 
@@ -40,10 +40,7 @@ target_sources(stm32_mw_usb_device PRIVATE
     stm32-mw-usb-device/Core/Src/usbd_core.c
     stm32-mw-usb-device/Core/Src/usbd_ctlreq.c
 
-    stm32-mw-usb-device/Class/MSC/Src/usbd_msc_bot.c
-    stm32-mw-usb-device/Class/MSC/Src/usbd_msc_data.c
-    stm32-mw-usb-device/Class/MSC/Src/usbd_msc_scsi.c
-    stm32-mw-usb-device/Class/MSC/Src/usbd_msc.c
+    stm32-mw-usb-device/Class/CustomHID/Src/usbd_customhid.c
 )
 
 target_link_libraries(stm32_mw_usb_device cmsis_device_f4)

@@ -697,6 +697,47 @@ static void ui_task(void *pvParameters)
     }
 };
 
+#include <stm32f4xx_hal.h>
+#include <usbd_core.h>
+#include <usbd_customhid.h>
+
+typedef struct __attribute__((packed))
+{
+    uint8_t  report_id;
+    uint8_t  flags;
+    uint16_t x;
+    uint16_t y;
+} pen_report_t;
+
+#define PEN_TIP_SWITCH     (1U << 0)
+#define PEN_IN_RANGE       (1U << 1)
+#define PEN_BARREL_SWITCH  (1U << 2)
+
+extern USBD_HandleTypeDef hUsbDeviceHS;
+
+void pen_test(void)
+{
+	static uint8_t report[6];
+
+    report[0] = 1;
+    report[1] = 0x03; // Tip Switch + In Range
+
+    for (uint16_t x = 12000; x <= 20000; x += 100)
+    {
+        report[2] = x & 0xFF;
+        report[3] = x >> 8;
+        report[4] = 0x00;
+        report[5] = 0x40;
+
+        USBD_CUSTOM_HID_SendReport(&hUsbDeviceHS, report, 6);
+        HAL_Delay(20);
+    }
+
+    report[1] = 0x00; // Pen up
+
+    USBD_CUSTOM_HID_SendReport(&hUsbDeviceHS, report, 6);
+}
+
 static void led_task(void *pvParameters)
 {
     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOGEN;
@@ -715,8 +756,22 @@ static void led_task(void *pvParameters)
         GPIOG->ODR ^= 1 << 13;
         vTaskDelay(pdMS_TO_TICKS(1000));
         SEGGER_SYSVIEW_PrintfTarget("LED BLINKED\n");
+
+        		// static uint8_t pen_down[] = { 1, 0x03, 0x00, 0x40, 0x00, 0x40 };
+		// static uint8_t pen_up[] = { 1, 0x00, 0x00, 0x40, 0x00, 0x40 };
+
+		// if (HAL_GPIO_ReadPin(B1_GPIO_Port, B1_Pin) == GPIO_PIN_SET) 
+        {
+//			USBD_CUSTOM_HID_SendReport(&hUsbDeviceHS, pen_down, 6);
+//			HAL_Delay(100);
+//			USBD_CUSTOM_HID_SendReport(&hUsbDeviceHS, pen_up, 6);
+			pen_test();
+			HAL_Delay(2000);
+		}
     }
 }
+
+
 
 //------------------------------------------------------------------------------
 
