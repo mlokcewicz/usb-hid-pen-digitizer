@@ -25,7 +25,7 @@ target_include_directories(stm32f4xx_hal_driver PUBLIC stm32f4xx_hal_driver/Inc)
 aux_source_directory(stm32f4xx_hal_driver/Src STM32F4XX_HAL_DRIVER_SRC)
 target_sources(stm32f4xx_hal_driver PRIVATE ${STM32F4XX_HAL_DRIVER_SRC})
 
-target_link_libraries(stm32f4xx_hal_driver cmsis_device_f4)
+target_link_libraries(stm32f4xx_hal_driver cmsis_device_f4 platform)
 
 # stm32mw-usb-device kernel target
 add_library(stm32_mw_usb_device STATIC)
@@ -43,7 +43,7 @@ target_sources(stm32_mw_usb_device PRIVATE
     stm32-mw-usb-device/Class/CustomHID/Src/usbd_customhid.c
 )
 
-target_link_libraries(stm32_mw_usb_device cmsis_device_f4)
+target_link_libraries(stm32_mw_usb_device cmsis_device_f4 platform)
 
 # lvgl target
 set(LV_BUILD_CONF_DIR ${CMAKE_SOURCE_DIR}/app)
