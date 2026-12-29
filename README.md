@@ -10,6 +10,27 @@ USB digital pen based on SMT32F29I-DISC1 evaluation board with preview capabilty
 * Barrel and eraser switches handling
 * GUI built with LVGL and accelerated by DMA2D
 
+| Evaluation board | OneNote |
+| :---: | :---: |
+| <img src="img/display2.JPG" alt="Digital pen evaluation board" height="328"> | <img src="img/onennote.png" alt="Digital pen drawing in OneNote" height="328"> |
+
+## USB HID report descriptor
+
+The device exposes a Digitizers / Pen application collection with a Stylus physical collection. Its input report uses report ID 1 and has the following layout:
+
+| Byte | Field | Description |
+| --- | --- | --- |
+| 0 | Report ID | `1` |
+| 1, bit 0 | Tip Switch | Pen tip contact |
+| 1, bit 1 | In Range | Pen is in range |
+| 1, bit 2 | Barrel Switch | Barrel button state |
+| 1, bit 3 | Eraser Switch | Eraser state |
+| 1, bits 4–7 | Padding | Reserved constant bits |
+| 2–3 | X | 16-bit absolute coordinate, logical range 0–32767, physical maximum 36.6 mm |
+| 4–5 | Y | 16-bit absolute coordinate, logical range 0–32767, physical maximum 48.8 mm |
+
+Coordinates are transmitted least significant byte first. The descriptor is defined in [`usbd_customhid_if.c`](hal/platforms/v0.0.1/usbd_customhid_if.c).
+
 ## Tools
 
 * CMake 3.20.0
