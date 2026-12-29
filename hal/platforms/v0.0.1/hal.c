@@ -37,6 +37,23 @@ static_assert(HAL_DISP_HEIGHT == ILI9341_ACTIVE_HEIGHT, "Exported display height
 #define HAL_PWR_OVERDRIVE_MODE					true
 #define HAL_FLASH_LATENCY						5
 
+#define HAL_RCC_HSE_ON							true
+#define HAL_RCC_HSE_BYPASS						true
+#define HAL_RCC_SYSCLK_SOURCE					RCC_CFGR_SW_PLL
+#define HAL_RCC_AHB_PRESC						RCC_CFGR_HPRE_DIV1
+#define HAL_RCC_APB1_PRESC						RCC_CFGR_PPRE1_DIV4
+#define HAL_RCC_APB2_PRESC						RCC_CFGR_PPRE2_DIV2
+#define HAL_RCC_PLL_MAIN_PLL_ON					true
+#define HAL_RCC_PLL_PLLSRC						RCC_PLLCFGR_PLLSRC_HSE
+#define HAL_RCC_PLL_PLLM						4
+#define HAL_RCC_PLL_PLLN						168
+#define HAL_RCC_PLL_PLLP						RCC_PLLP_2
+#define HAL_RCC_PLL_PLLQ						7
+#define HAL_RCC_PLL_PLL_SAI_ON					true
+#define HAL_RCC_PLL_PLL_SAI_R					2
+#define HAL_RCC_PLL_PLL_SAI_N					52
+#define HAL_RCC_PLL_PLL_SAI_DIV_R				RCC_PLLSAI_DIVR_8
+
 #define HAL_FMC_PF0_PORT						F
 #define HAL_FMC_PF0_PIN							0
 #define HAL_FMC_PF1_PORT						F
@@ -461,24 +478,24 @@ bool hal_init(void)
     
     struct rcc_config rcc_cfg = 
     {
-        .hse_on = true,
-        .hse_bypass = true,
-        .sysclk_source = RCC_CFGR_SW_PLL,
-        .ahb_presc = RCC_CFGR_HPRE_DIV1,
-        .apb1_presc = RCC_CFGR_PPRE1_DIV4,
-        .apb2_presc = RCC_CFGR_PPRE2_DIV2,
-        .pll.main_pll_on = true,
-        .pll.pllsrc = RCC_PLLCFGR_PLLSRC_HSE,
-        .pll.pllm = 4,
-        .pll.plln = 168,
-        .pll.pllp = RCC_PLLP_2,
-        .pll.pllq = 7,
+        .hse_on = HAL_RCC_HSE_ON,
+        .hse_bypass = HAL_RCC_HSE_BYPASS,
+        .sysclk_source = HAL_RCC_SYSCLK_SOURCE,
+        .ahb_presc = HAL_RCC_AHB_PRESC,
+        .apb1_presc = HAL_RCC_APB1_PRESC,
+        .apb2_presc = HAL_RCC_APB2_PRESC,
+        .pll.main_pll_on = HAL_RCC_PLL_MAIN_PLL_ON,
+        .pll.pllsrc = HAL_RCC_PLL_PLLSRC,
+        .pll.pllm = HAL_RCC_PLL_PLLM,
+        .pll.plln = HAL_RCC_PLL_PLLN,
+        .pll.pllp = HAL_RCC_PLL_PLLP,
+        .pll.pllq = HAL_RCC_PLL_PLLQ,
 
         /* LTDC Pixel clock 6,5 MHz */
-        .pll.pll_sai_on = true,
-        .pll.pll_sai_r = 2,
-        .pll.pll_sai_n = 52,
-        .pll.pll_sai_div_r = RCC_PLLSAI_DIVR_8,
+        .pll.pll_sai_on = HAL_RCC_PLL_PLL_SAI_ON,
+        .pll.pll_sai_r = HAL_RCC_PLL_PLL_SAI_R,
+        .pll.pll_sai_n = HAL_RCC_PLL_PLL_SAI_N,
+        .pll.pll_sai_div_r = HAL_RCC_PLL_PLL_SAI_DIV_R,
     };
 
     pwr_init(HAL_PWR_VOLTAGE_SCALING_RANGE, HAL_PWR_OVERDRIVE_MODE);
