@@ -64,7 +64,7 @@ bool usb_manager_send_pos(bool touch_detected, uint16_t x, uint16_t y, bool barr
         report.flags |= USB_MANAGER_PEN_FLAG_BARREL_SWITCH;
     
     if (eraser_sw)
-        report.flags = (report.flags & ~USB_MANAGER_PEN_FLAG_TIP_SWITCH) | USB_MANAGER_PEN_FLAG_BARREL_SWITCH;
+        report.flags = (report.flags & ~USB_MANAGER_PEN_FLAG_TIP_SWITCH) | USB_MANAGER_PEN_FLAG_ERASER_SWITCH;
 
     report.x = x << 3 | (x >> 9);
     report.y = y << 3 | (y >> 9);
