@@ -19,7 +19,7 @@ extern "C" {
 
 //------------------------------------------------------------------------------
 
-typedef void (*gui_manager_touch_detected_cb)(bool touch_detected, uint16_t x, uint16_t y);
+typedef void (*gui_manager_touch_detected_cb)(bool touch_detected, uint16_t x, uint16_t y, bool barrel_sw, bool eraser_sw);
 
 //------------------------------------------------------------------------------
 

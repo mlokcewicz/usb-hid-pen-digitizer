@@ -17,6 +17,7 @@
 #define USB_MANAGER_PEN_FLAG_TIP_SWITCH     (1U << 0)
 #define USB_MANAGER_PEN_FLAG_IN_RANGE       (1U << 1)
 #define USB_MANAGER_PEN_FLAG_BARREL_SWITCH  (1U << 2)
+#define USB_MANAGER_PEN_FLAG_ERASER_SWITCH  (1U << 3)
 
 //------------------------------------------------------------------------------
 
@@ -31,6 +32,8 @@ struct usb_manager_pen_report
 //------------------------------------------------------------------------------
 
 USBD_HandleTypeDef hUsbDeviceHS;
+
+#include <gpio.h>
 
 //------------------------------------------------------------------------------
 
@@ -52,12 +55,18 @@ bool usb_manager_init(void)
     return true;
 }
 
-bool usb_manager_send_pos(bool touch_detected, uint16_t x, uint16_t y)
+bool usb_manager_send_pos(bool touch_detected, uint16_t x, uint16_t y, bool barrel_sw, bool eraser_sw)
 {
     struct usb_manager_pen_report report = {0};
 
     report.report_id = 1;
     report.flags = touch_detected ? (USB_MANAGER_PEN_FLAG_TIP_SWITCH | USB_MANAGER_PEN_FLAG_IN_RANGE) : 0x00;
+
+    if (barrel_sw)
+        report.flags |= USB_MANAGER_PEN_FLAG_BARREL_SWITCH;
+    
+    if (eraser_sw)
+        report.flags = (report.flags & ~USB_MANAGER_PEN_FLAG_TIP_SWITCH) | USB_MANAGER_PEN_FLAG_BARREL_SWITCH;
 
     x <<= 3;
     y <<= 3;

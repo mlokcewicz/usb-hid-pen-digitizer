@@ -7,7 +7,7 @@ USB digital pen based on SMT32F29I-DISC1 evaluation board with preview capabilty
 * USB enumeration as a HID digitizer with pen support
 * Drawing using a touchscreen controlled by the STMPE811
 * Drawing preview on a 2.4-inch TFT LCD driven by LTDC, with the framebuffer stored in external SDRAM
-* Ability to erase previously drawn content
+* Barrel and eraser switches handling
 * GUI built with LVGL and accelerated by DMA2D
 
 ## Tools

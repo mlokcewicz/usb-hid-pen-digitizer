@@ -77,7 +77,7 @@ extern "C" {
 #define CUSTOM_HID_HS_BINTERVAL                     0x05U
 #define CUSTOM_HID_FS_BINTERVAL                     0x05U
 #define USBD_CUSTOMHID_OUTREPORT_BUF_SIZE           0x02U
-#define USBD_CUSTOM_HID_REPORT_DESC_SIZE            65U
+#define USBD_CUSTOM_HID_REPORT_DESC_SIZE            67U
 
 #define CUSTOM_HID_EPIN_SIZE                        0x08U
 

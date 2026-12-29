@@ -113,9 +113,9 @@ static void ssv_init(void)
 //------------------------------------------------------------------------------
 /* Managers IPC */
 
-static void touch_detected_cb(bool touch_detected, uint16_t x, uint16_t y)
+static void touch_detected_cb(bool touch_detected, uint16_t x, uint16_t y, bool barrel_sw, bool eraser_sw)
 {
-    usb_manager_send_pos(touch_detected, x, y);
+    usb_manager_send_pos(touch_detected, x, y, barrel_sw, eraser_sw);
 }
 
 //------------------------------------------------------------------------------

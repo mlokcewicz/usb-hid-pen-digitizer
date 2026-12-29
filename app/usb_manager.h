@@ -31,8 +31,10 @@ bool usb_manager_init(void);
 /// @param touch_detected touch detected state 
 /// @param x x position [12 bits]
 /// @param y y position [12 bits]
+/// @param barrel_sw barrel switch state
+/// @param eraser_sw eraser switch state
 /// @return true if sent correctly, otherwise false
-bool usb_manager_send_pos(bool touch_detected, uint16_t x, uint16_t y);
+bool usb_manager_send_pos(bool touch_detected, uint16_t x, uint16_t y, bool barrel_sw, bool eraser_sw);
 
 //------------------------------------------------------------------------------
 
