@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.23 FATAL_ERROR)
 set(CMAKE_TOOLCHAIN_FILE ${CMAKE_SOURCE_DIR}/hal/platforms/${HW_VERSION}/toolchain.cmake)
 
 # project configuration
-project("digital_pen" C CXX ASM)
+project("usb-hid-pen-digitizer" C CXX ASM)
 
 # global headers (FreeRTOSConfig.h)
 include_directories(app)

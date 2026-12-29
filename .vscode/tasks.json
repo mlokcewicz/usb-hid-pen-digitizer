@@ -37,7 +37,7 @@
             "options": {
                 "cwd": "${workspaceFolder}/build/app"
             },
-            "command": "openocd -f board/st_nucleo_l4.cfg -c \"program digital_pen.elf verify\" -c \"reset halt\" -c shutdown",
+            "command": "openocd -f board/st_nucleo_l4.cfg -c \"program usb-hid-pen-digitizer.elf verify\" -c \"reset halt\" -c shutdown",
         },
         {
             "label": "flash jlink",

@@ -248,7 +248,7 @@ static void create_main_canvas(void)
 
 static void create_info_label(void)
 {
-    lv_label_set_text(lv_label_create(ctx.container), "DIGITAL PEN");
+    lv_label_set_text(lv_label_create(ctx.container), "USB HID PEN DIGITIZER");
 }
 
 //------------------------------------------------------------------------------

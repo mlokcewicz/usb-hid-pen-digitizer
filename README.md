@@ -1,6 +1,6 @@
-# digital-pen 
+# usb-hid-pen-digitizer 
 
-USB digital pen based on SMT32F29I-DISC1 evaluation board with preview capabilty on 2,4" TFT LCD.
+USB HID pen digitizer based on SMT32F29I-DISC1 evaluation board with preview capabilty on 2,4" TFT LCD.
 
 ## Capabilities
 
@@ -12,7 +12,7 @@ USB digital pen based on SMT32F29I-DISC1 evaluation board with preview capabilty
 
 | Evaluation board | OneNote |
 | :---: | :---: |
-| <img src="img/display2.JPG" alt="Digital pen evaluation board" height="328"> | <img src="img/onennote.png" alt="Digital pen drawing in OneNote" height="328"> |
+| <img src="img/display2.JPG" alt="USB HID pen digitizer evaluation board" height="328"> | <img src="img/onennote.png" alt="USB HID pen digitizer drawing in OneNote" height="328"> |
 
 ## USB HID report descriptor
 
