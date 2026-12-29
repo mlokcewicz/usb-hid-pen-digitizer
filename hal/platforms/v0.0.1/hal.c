@@ -206,6 +206,7 @@ static_assert(HAL_DISP_HEIGHT == ILI9341_ACTIVE_HEIGHT_LANDSCAPE, "Exported disp
 
 __attribute__((section(".ext_ram"))) uint8_t disp_buf1[ILI9341_ACTIVE_WIDTH_LANDSCAPE * ILI9341_ACTIVE_HEIGHT_LANDSCAPE * 3];
 __attribute__((section(".ext_ram"))) uint8_t disp_buf2[ILI9341_ACTIVE_WIDTH_LANDSCAPE * ILI9341_ACTIVE_HEIGHT_LANDSCAPE * 3];
+__attribute__((section(".ext_ram"))) uint8_t disp_buf3[ILI9341_ACTIVE_WIDTH_LANDSCAPE * ILI9341_ACTIVE_HEIGHT_LANDSCAPE * 3];
 
 //------------------------------------------------------------------------------
 /* External RAM */
@@ -618,20 +619,20 @@ void hal_led_toggle(void)
 
 uint8_t *hal_get_display_buf(uint8_t idx)
 {
-    if (idx > 1)
+    if (idx > 2)
         return NULL;
 
-    uint8_t *bufs[] = {disp_buf1, disp_buf2};
+    uint8_t *bufs[] = {disp_buf1, disp_buf2, disp_buf3};
     
     return bufs[idx];
 }
 
 size_t hal_get_display_buf_size(uint8_t idx)
 {
-    if (idx > 1)
+    if (idx > 2)
         return 0;
 
-    size_t sizes[] = {sizeof(disp_buf1), sizeof(disp_buf2)};
+    size_t sizes[] = {sizeof(disp_buf1), sizeof(disp_buf2), sizeof(disp_buf3)};
     
     return sizes[idx];
 }
