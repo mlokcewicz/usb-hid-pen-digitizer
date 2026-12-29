@@ -115,9 +115,18 @@ bool stmpe811_init(struct stmpe811_obj *obj, struct stmpe811_cfg *cfg)
     return true;
 }
 
-bool stmpe811_get_data(struct stmpe811_obj *obj, uint16_t *x, uint16_t *y)
+bool stmpe811_get_data(struct stmpe811_obj *obj, bool *touch_detected, uint16_t *x, uint16_t *y, bool flush_fifo)
 {
-    if (!obj || !x || !y)
+    if (!obj || !x || !y || !touch_detected)
+        return false;
+
+    uint8_t touch_status = 0;    
+    if (!obj->io_read(STMPE811_REG_TSC_CTRL, &touch_status, sizeof(touch_status)))
+        return false;
+
+    *touch_detected = touch_status & (1 << 7);
+
+    if (!*touch_detected)
         return false;
 
     uint8_t fifo_status = 0;    
@@ -132,15 +141,18 @@ bool stmpe811_get_data(struct stmpe811_obj *obj, uint16_t *x, uint16_t *y)
         return false;
 
     *x = ((data[0] << 4) | (data[1] >> 4)) & 0xFFF;
-    *y = ((data[1] << 8) | data[2]) & 0xFFF;
-
-    // fifo_status = 1;    
-    // if (!obj->io_write(STMPE811_REG_FIFO_STA, &fifo_status, sizeof(fifo_status)))
-    //     return false;
+    *y = ((data[1] << 8) | data[2]) & 0xFFF;    
     
-    // fifo_status = 0;    
-    // if (!obj->io_write(STMPE811_REG_FIFO_STA, &fifo_status, sizeof(fifo_status)))
-    //     return false;
+    if (flush_fifo)
+    {
+        fifo_status = 1;    
+        if (!obj->io_write(STMPE811_REG_FIFO_STA, &fifo_status, sizeof(fifo_status)))
+            return false;
+        
+        fifo_status = 0;    
+        if (!obj->io_write(STMPE811_REG_FIFO_STA, &fifo_status, sizeof(fifo_status)))
+            return false;
+    }
         
     return true;
 } 

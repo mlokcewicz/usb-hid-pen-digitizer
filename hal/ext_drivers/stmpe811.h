@@ -108,10 +108,12 @@ bool stmpe811_init(struct stmpe811_obj *obj, struct stmpe811_cfg *cfg);
 
 /// @brief Gets the newest touch coordinates
 /// @param obj given touch panel controller object
+/// @param touch_detected true if touch is detected
 /// @param x x coordinate pointer [12 bit]
 /// @param y y coordinate pointer [12 bit]
+/// @param flush_fifo flush fifo request
 /// @return true if data are valid, false if error or fifo empty
-bool stmpe811_get_data(struct stmpe811_obj *obj, uint16_t *x, uint16_t *y);
+bool stmpe811_get_data(struct stmpe811_obj *obj, bool *touch_detected, uint16_t *x, uint16_t *y, bool flush_fifo);
 
 /// @brief Clear all generated interrupts flags
 /// @param obj given touch panel controller object
