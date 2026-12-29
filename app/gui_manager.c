@@ -67,40 +67,27 @@ static void my_flush_cb(lv_display_t *display, const lv_area_t *area, uint8_t *p
     hal_set_display_frame_buf((uint32_t)px_map, display);
 }
 
-
 static void my_input_read_cb(lv_indev_t * indev, lv_indev_data_t * data)
 {
     bool touch_detected = false;
     uint16_t x = 0;
     uint16_t y = 0;
 
-    data->state = LV_INDEV_STATE_RELEASED;
+    bool data_valid = hal_get_touch_data(&touch_detected, &x, &y);
 
-    if (!hal_get_touch_data(&touch_detected, &x, &y))
+    if (data_valid || !touch_detected)
     {
-        if (!touch_detected)
-        {
-            if (ctx.touch_det_cb)
-                ctx.touch_det_cb(touch_detected, x, y);
-        }
-
-        return;
+        if (ctx.touch_det_cb)
+            ctx.touch_det_cb(touch_detected || data_valid, x, y);
     }
-    
-    data->state = LV_INDEV_STATE_PRESSED;
+
+    data->continue_reading = data_valid || touch_detected;
+    data->state = data_valid ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
     data->point.x = HAL_DISP_WIDTH - 1 - (HAL_DISP_WIDTH * x >> 12);
     data->point.y = HAL_DISP_HEIGHT * y >> 12;
 
-    data->continue_reading = true;
-
-    lv_obj_set_pos(dot, data->point.x, data->point.y);
-
-    // char buf[100] = {0};
-    // sprintf(buf, "X: %ld, Y: %ld      ", data->point.x, data->point.y);
-    // lv_label_set_text(label, buf);
-
-    if (ctx.touch_det_cb)
-        ctx.touch_det_cb(touch_detected, x, y);
+    if (data_valid)
+        lv_obj_set_pos(dot, data->point.x, data->point.y);
 }
 
 //------------------------------------------------------------------------------
