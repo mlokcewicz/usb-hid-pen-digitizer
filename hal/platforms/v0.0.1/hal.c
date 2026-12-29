@@ -27,8 +27,8 @@
 
 //------------------------------------------------------------------------------
 
-static_assert(HAL_DISP_WIDTH == ILI9341_ACTIVE_WIDTH, "Exported display width does not match internal width");
-static_assert(HAL_DISP_HEIGHT == ILI9341_ACTIVE_HEIGHT, "Exported display height does not match internal height");
+static_assert(HAL_DISP_WIDTH == ILI9341_ACTIVE_WIDTH_LANDSCAPE, "Exported display width does not match internal width");
+static_assert(HAL_DISP_HEIGHT == ILI9341_ACTIVE_HEIGHT_LANDSCAPE, "Exported display height does not match internal height");
 
 //------------------------------------------------------------------------------
 /* HAL definitions */
@@ -204,8 +204,8 @@ static_assert(HAL_DISP_HEIGHT == ILI9341_ACTIVE_HEIGHT, "Exported display height
 //------------------------------------------------------------------------------
 /* Display buffers */
 
-__attribute__((section(".ext_ram"))) uint8_t disp_buf1[ILI9341_ACTIVE_WIDTH * ILI9341_ACTIVE_HEIGHT * 3];
-__attribute__((section(".ext_ram"))) uint8_t disp_buf2[ILI9341_ACTIVE_WIDTH * ILI9341_ACTIVE_HEIGHT * 3];
+__attribute__((section(".ext_ram"))) uint8_t disp_buf1[ILI9341_ACTIVE_WIDTH_LANDSCAPE * ILI9341_ACTIVE_HEIGHT_LANDSCAPE * 3];
+__attribute__((section(".ext_ram"))) uint8_t disp_buf2[ILI9341_ACTIVE_WIDTH_LANDSCAPE * ILI9341_ACTIVE_HEIGHT_LANDSCAPE * 3];
 
 //------------------------------------------------------------------------------
 /* External RAM */
@@ -555,8 +555,10 @@ bool hal_init(void)
         .vbp = ILI9341_VBP,
         .hfp = ILI9341_HFP,
         .vfp = ILI9341_VFP,
-        .active_width = ILI9341_ACTIVE_WIDTH,
-        .active_height = ILI9341_ACTIVE_HEIGHT,
+        .active_width = ILI9341_ACTIVE_WIDTH_LANDSCAPE,
+        .active_height = ILI9341_ACTIVE_HEIGHT_LANDSCAPE,
+        .signal_width = ILI9341_SIGNAL_WIDTH,
+        .signal_height = ILI9341_SIGNAL_HEIGHT,
         .hsync_active_hi = ILI9341_HSYNC_ACTIVE_HI,
         .vsync_active_hi = ILI9341_VSYNC_ACTIVE_HI,
         .de_active_hi = ILI9341_DE_ACTIVE_HI,
@@ -579,6 +581,8 @@ bool hal_init(void)
         .io_delay = ili9341_io_delay,
         .dcx_set = ili9341_io_dcx_set,
         .io_transmit = ili9341_io_transmit,
+
+        .landscape_orientation = true,
     };
 
     if (!ili9341_init(&ili9341_1_obj, &ili9341_1_cfg))
