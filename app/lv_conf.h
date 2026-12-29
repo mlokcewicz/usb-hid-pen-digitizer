@@ -551,7 +551,7 @@
 /** Run DMA2D transfers asynchronously instead of waiting for them (needs an OS).
  *  Call lv_draw_dma2d_transfer_complete_interrupt_handler() from the DMA2D global ISR.
  */
-#define LV_USE_DRAW_DMA2D_INTERRUPT 0
+#define LV_USE_DRAW_DMA2D_INTERRUPT 1
 
 #endif /*LV_USE_DRAW_DMA2D*/
 
