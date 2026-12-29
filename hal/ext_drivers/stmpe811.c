@@ -126,9 +126,6 @@ bool stmpe811_get_data(struct stmpe811_obj *obj, bool *touch_detected, uint16_t 
 
     *touch_detected = touch_status & (1 << 7);
 
-    if (!*touch_detected)
-        return false;
-
     uint8_t fifo_status = 0;    
     if (!obj->io_read(STMPE811_REG_FIFO_STA, &fifo_status, sizeof(fifo_status)))
         return false;
