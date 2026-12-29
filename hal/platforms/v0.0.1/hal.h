@@ -11,6 +11,8 @@
 //------------------------------------------------------------------------------
 
 #include <stdbool.h>
+#include <stdint.h>
+#include <stddef.h>
 
 //------------------------------------------------------------------------------
 
@@ -20,6 +22,16 @@ bool hal_init(void);
 
 /// @brief Toggles LED
 void hal_led_toggle(void);
+
+/// @brief Returns display buffer pointer
+/// @param idx buffer index
+/// @return buffer pointer or NULL
+uint8_t *hal_get_display_buf(uint8_t idx);
+
+/// @brief Returns display buffer size
+/// @param idx buffer index
+/// @return buffer size or 0
+size_t hal_get_display_buf_size(uint8_t idx);
 
 //------------------------------------------------------------------------------
 

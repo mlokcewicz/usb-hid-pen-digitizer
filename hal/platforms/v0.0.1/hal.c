@@ -26,15 +26,17 @@
 #include <stm32f4xx.h>
 
 //------------------------------------------------------------------------------
+/* HAL definitions */
 
 #define HAL_PWR_VOLTAGE_SCALING_RANGE PWR_VOLTAGE_SCALING_RANGE1
 #define HAL_PWR_OVERDRIVE_MODE true
 #define HAL_FLASH_LATENCY 5
 
+//------------------------------------------------------------------------------
+/* Display buffers */
 
-
-extern uint8_t disp_buf1[ILI9341_ACTIVE_WIDTH * ILI9341_ACTIVE_HEIGHT * 3];
-extern uint8_t disp_buf2[ILI9341_ACTIVE_WIDTH * ILI9341_ACTIVE_HEIGHT * 3];
+__attribute__((section(".ext_ram"))) uint8_t disp_buf1[ILI9341_ACTIVE_WIDTH * ILI9341_ACTIVE_HEIGHT * 3];
+__attribute__((section(".ext_ram"))) uint8_t disp_buf2[ILI9341_ACTIVE_WIDTH * ILI9341_ACTIVE_HEIGHT * 3];
 
 //------------------------------------------------------------------------------
 /* External RAM */
@@ -145,7 +147,25 @@ static bool ltdc_io_init(void)
 
 __weak void ltdc_reg_reloaded(void *arg)
 {
-    // lv_display_flush_ready((lv_display_t *)arg);
+
+}
+
+//------------------------------------------------------------------------------
+/* DMA2D */
+
+__weak void hal_dma2d_transfer_complete(void)
+{
+
+}
+
+void DMA2D_IRQHandler(void)
+{
+    if (DMA2D->ISR & DMA2D_ISR_TCIF)
+    {
+        DMA2D->IFCR = DMA2D_IFCR_CTCIF;
+        
+        hal_dma2d_transfer_complete();
+    }
 }
 
 //------------------------------------------------------------------------------
@@ -419,6 +439,26 @@ bool hal_init(void)
 void hal_led_toggle(void)
 {
     GPIO_TOGGLE(G, 13);
+}
+
+uint8_t *hal_get_display_buf(uint8_t idx)
+{
+    if (idx > 1)
+        return NULL;
+
+    uint8_t *bufs[] = {disp_buf1, disp_buf2};
+    
+    return bufs[idx];
+}
+
+size_t hal_get_display_buf_size(uint8_t idx)
+{
+    if (idx > 1)
+        return 0;
+
+    size_t sizes[] = {sizeof(disp_buf1), sizeof(disp_buf2)};
+    
+    return sizes[idx];
 }
 
 //------------------------------------------------------------------------------

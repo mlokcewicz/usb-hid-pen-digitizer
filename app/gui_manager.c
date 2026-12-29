@@ -11,6 +11,8 @@
 #include <task.h>
 #include <semphr.h>
 
+#include <hal.h>
+
 #include <lvgl/lvgl.h>
 
 #include <usb_manager.h>
@@ -20,11 +22,9 @@
 #include <ili9341.h>
 #include <stmpe811.h>
 #include <ltdc.h>
-__attribute__((section(".ext_ram"))) uint8_t disp_buf1[ILI9341_ACTIVE_WIDTH * ILI9341_ACTIVE_HEIGHT * 3];
-__attribute__((section(".ext_ram"))) uint8_t disp_buf2[ILI9341_ACTIVE_WIDTH * ILI9341_ACTIVE_HEIGHT * 3];
+
 
 extern struct stmpe811_obj stmpe811_1_obj;
-
 
 //------------------------------------------------------------------------------
 
@@ -34,13 +34,13 @@ static void my_flush_cb(lv_display_t *display, const lv_area_t *area, uint8_t *p
 {
     lv_display_flush_ready(display);
     
-    // if (!lv_display_flush_is_last(display)) 
-    // {
-    //     lv_display_flush_ready(display);
-    //     return;
-    // }
+    if (!lv_display_flush_is_last(display)) 
+    {
+        lv_display_flush_ready(display);
+        return;
+    }
     
-    // ltdc_set_frame_buf((uint32_t)px_map, display);
+    ltdc_set_frame_buf((uint32_t)px_map, display);
 }
 
 #include <stm32f4xx_hal.h>
@@ -129,7 +129,7 @@ void touch_exti_cb(void)
 
 void ltdc_reg_reloaded(void *arg)
 {
-    // lv_display_flush_ready((lv_display_t *)arg);
+    lv_display_flush_ready((lv_display_t *)arg);
 }
 
 void __unused touch_task(void *indev)
@@ -150,14 +150,9 @@ void __unused touch_task(void *indev)
 
 void lv_draw_dma2d_transfer_complete_interrupt_handler(void);
 
-
-void DMA2D_IRQHandler(void)
+void hal_dma2d_transfer_complete(void)
 {
-    if (DMA2D->ISR & DMA2D_ISR_TCIF)
-    {
-        DMA2D->IFCR = DMA2D_IFCR_CTCIF;
-        lv_draw_dma2d_transfer_complete_interrupt_handler();
-    }
+    lv_draw_dma2d_transfer_complete_interrupt_handler();
 }
 
 bool gui_manager_init(void)
@@ -177,8 +172,8 @@ bool gui_manager_process(void)
     lv_init();
     lv_tick_set_cb(xTaskGetTickCount);
     lv_display_t *disp = lv_display_create(ILI9341_ACTIVE_WIDTH, ILI9341_ACTIVE_HEIGHT);
-    // lv_display_set_buffers(disp, disp_buf1, disp_buf2, sizeof(disp_buf1), LV_DISPLAY_RENDER_MODE_DIRECT);
-    lv_display_set_buffers(disp, disp_buf1, NULL, sizeof(disp_buf1), LV_DISPLAY_RENDER_MODE_DIRECT);
+    lv_display_set_buffers(disp, hal_get_display_buf(0), hal_get_display_buf(1), hal_get_display_buf_size(0), LV_DISPLAY_RENDER_MODE_DIRECT);
+    // lv_display_set_buffers(disp, disp_buf1, NULL, sizeof(disp_buf1), LV_DISPLAY_RENDER_MODE_DIRECT);
     lv_display_set_flush_cb(disp, my_flush_cb);
 
     /* Polling mode */
