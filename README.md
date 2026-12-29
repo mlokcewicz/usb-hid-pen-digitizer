@@ -11,8 +11,8 @@ USB HID pen digitizer based on SMT32F29I-DISC1 evaluation board with preview cap
 * GUI built with LVGL and accelerated by DMA2D
 
 <p align="center">
-    <img src="img/display2.JPG" alt="USB HID pen digitizer evaluation board" height="315">
-    <img src="img/onennote.png" alt="USB HID pen digitizer drawing in OneNote" height="315"> 
+    <img src="img/display2.JPG" alt="USB HID pen digitizer evaluation board" width="48%">
+    <img src="img/onennote.png" alt="USB HID pen digitizer drawing in OneNote" width="50%"> 
 </p>
 
 ## USB HID report descriptor
