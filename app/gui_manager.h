@@ -15,12 +15,21 @@ extern "C" {
 //------------------------------------------------------------------------------
 
 #include <stdbool.h>
+#include <stdint.h>
 
 //------------------------------------------------------------------------------
 
-bool gui_manager_init(void);
+typedef void (*gui_manager_touch_detected_cb)(bool touch_deteced, uint16_t x, uint16_t y);
 
-bool gui_manager_process(void);
+//------------------------------------------------------------------------------
+
+/// @brief Initializaes GUI Manager module
+/// @param touch_det_cb touch detected callback
+/// @return true if initialized correctly, otherwise false
+bool gui_manager_init(gui_manager_touch_detected_cb touch_det_cb);
+
+/// @brief GUI Manager module process funtcion
+void gui_manager_process(void);
 
 //------------------------------------------------------------------------------
 

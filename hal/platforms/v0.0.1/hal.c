@@ -26,6 +26,11 @@
 #include <stm32f4xx.h>
 
 //------------------------------------------------------------------------------
+
+static_assert(HAL_DISP_WIDTH == ILI9341_ACTIVE_WIDTH, "Exported display width does not match internal width");
+static_assert(HAL_DISP_HEIGHT == ILI9341_ACTIVE_HEIGHT, "Exported display height does not match internal height");
+
+//------------------------------------------------------------------------------
 /* HAL definitions */
 
 #define HAL_PWR_VOLTAGE_SCALING_RANGE PWR_VOLTAGE_SCALING_RANGE1
@@ -145,7 +150,7 @@ static bool ltdc_io_init(void)
     return true;
 }
 
-__weak void ltdc_reg_reloaded(void *arg)
+__weak void hal_ltdc_reg_reloaded_cb(void *arg)
 {
 
 }
@@ -153,7 +158,7 @@ __weak void ltdc_reg_reloaded(void *arg)
 //------------------------------------------------------------------------------
 /* DMA2D */
 
-__weak void hal_dma2d_transfer_complete(void)
+__weak void hal_dma2d_transfer_complete_cb(void)
 {
 
 }
@@ -164,7 +169,7 @@ void DMA2D_IRQHandler(void)
     {
         DMA2D->IFCR = DMA2D_IFCR_CTCIF;
         
-        hal_dma2d_transfer_complete();
+        hal_dma2d_transfer_complete_cb();
     }
 }
 
@@ -237,7 +242,7 @@ static bool ili9341_io_transmit(uint8_t *data, uint32_t len)
 struct stmpe811_obj stmpe811_1_obj;
 static I2C_HandleTypeDef hi2c3;
 
-__weak void touch_exti_cb(void)
+__weak void hal_touch_exti_cb(void)
 {
 
 }
@@ -254,7 +259,7 @@ static bool stmpe811_io_init(void)
         .irq_priority = 14,
         .line = EXTI_LINE15,
         .port = EXTI_PORT_A,
-        .line_cb = touch_exti_cb,
+        .line_cb = hal_touch_exti_cb,
     };
 
     exti_config(&touch_exti_cfg);
@@ -301,6 +306,8 @@ static bool stmpe811_io_write(uint8_t reg, uint8_t *data, uint32_t len)
 bool hal_init(void)
 {
     GPIO_CONFIG(G, 13, GPIO_MODE_OUT, GPIO_OTYPE_PP, GPIO_OSPEED_LOW, GPIO_PUPD_NONE, 0);
+
+    NVIC_SetPriority(DMA2D_IRQn, 6);
 
     if (HAL_Init() != HAL_OK)
         return false;
@@ -396,7 +403,7 @@ bool hal_init(void)
         .frame_buffer_addr = (uint32_t)disp_buf1,
         .irq_priority = 15,
         .io_init = ltdc_io_init,
-        .reg_reloaded = ltdc_reg_reloaded,
+        .reg_reloaded = hal_ltdc_reg_reloaded_cb,
     };
 
     if (!ltdc_init(&ltdc1_cfg))
@@ -459,6 +466,18 @@ size_t hal_get_display_buf_size(uint8_t idx)
     size_t sizes[] = {sizeof(disp_buf1), sizeof(disp_buf2)};
     
     return sizes[idx];
+}
+
+void hal_set_display_frame_buf(uint32_t buf_addr, void *reg_reloaded_arg)
+{
+    ltdc_set_frame_buf(buf_addr, reg_reloaded_arg);
+}
+
+bool hal_get_touch_data(bool *touch_detected, uint16_t *x, uint16_t *y)
+{
+    stmpe811_clear_irq(&stmpe811_1_obj);
+
+    return stmpe811_get_data(&stmpe811_1_obj, touch_detected, x, y, false);
 }
 
 //------------------------------------------------------------------------------
