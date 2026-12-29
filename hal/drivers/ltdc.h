@@ -48,6 +48,8 @@ struct ltdc_cfg
     uint32_t vfp;
     uint32_t active_width;
     uint32_t active_height;
+    uint32_t signal_width;
+    uint32_t signal_height;
 
     uint32_t hsync_active_hi;
     uint32_t vsync_active_hi;

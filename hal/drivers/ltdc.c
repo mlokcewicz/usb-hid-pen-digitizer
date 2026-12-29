@@ -53,9 +53,9 @@ bool ltdc_init(struct ltdc_cfg *cfg)
     LTDC->BPCR = 0;
     LTDC->BPCR = ((cfg->hsync_width + cfg->hbp - 1) << LTDC_BPCR_AHBP_Pos) | ((cfg->vsync_height + cfg->vbp - 1) << LTDC_BPCR_AVBP_Pos); // Bakck porch, HSYNC_Width + HBP -1, VSYNC_Width + VBP - 1
     LTDC->AWCR = 0;
-    LTDC->AWCR = ((cfg->hsync_width + cfg->hbp + cfg->active_width - 1) << LTDC_AWCR_AAW_Pos) | ((cfg->vsync_height + cfg->vbp + cfg->active_height - 1) << LTDC_AWCR_AAH_Pos); // Active Height and Width, HSYNC_Width + HBP + Active_width - 1, VSYNC_Width + VFB + Active Height - 1 max 1024 x 768
+    LTDC->AWCR = ((cfg->hsync_width + cfg->hbp + cfg->signal_width - 1) << LTDC_AWCR_AAW_Pos) | ((cfg->vsync_height + cfg->vbp + cfg->signal_height - 1) << LTDC_AWCR_AAH_Pos); // Active Height and Width, HSYNC_Width + HBP + Active_width - 1, VSYNC_Width + VFB + Active Height - 1 max 1024 x 768
     LTDC->TWCR = 0;  
-    LTDC->TWCR = ((cfg->hsync_width + cfg->hbp + cfg->active_width + cfg->hfp - 1) << LTDC_TWCR_TOTALW_Pos) | ((cfg->vsync_height + cfg->vbp + cfg->active_height + cfg->vfp - 1) << LTDC_TWCR_TOTALH_Pos); // Total width HSYNC_Width + HBP + ACtive_width + HFP - 1 
+    LTDC->TWCR = ((cfg->hsync_width + cfg->hbp + cfg->signal_width + cfg->hfp - 1) << LTDC_TWCR_TOTALW_Pos) | ((cfg->vsync_height + cfg->vbp + cfg->signal_height + cfg->vfp - 1) << LTDC_TWCR_TOTALH_Pos); // Total width HSYNC_Width + HBP + signal_width + HFP - 1
     
     LTDC->GCR = 0x00002220; 
     LTDC->GCR = (cfg->hsync_active_hi << LTDC_GCR_HSPOL_Pos) | (cfg->vsync_active_hi << LTDC_GCR_VSPOL_Pos) | (cfg->de_active_hi << LTDC_GCR_DEPOL_Pos) | (cfg->pixel_clock_inverted << LTDC_GCR_PCPOL_Pos); // configuration - HSYNC, VSYNC, DE Pixel clock out polarity, dithering off

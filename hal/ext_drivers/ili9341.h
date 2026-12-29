@@ -28,6 +28,10 @@ extern "C" {
 #define ILI9341_VFP 4
 #define ILI9341_ACTIVE_WIDTH 240
 #define ILI9341_ACTIVE_HEIGHT 320
+#define ILI9341_ACTIVE_WIDTH_LANDSCAPE 320
+#define ILI9341_ACTIVE_HEIGHT_LANDSCAPE 240
+#define ILI9341_SIGNAL_WIDTH 320
+#define ILI9341_SIGNAL_HEIGHT 320
 
 #define ILI9341_HSYNC_ACTIVE_HI 0
 #define ILI9341_VSYNC_ACTIVE_HI 0
@@ -140,6 +144,8 @@ struct ili9341_cfg
     ili9341_io_delay_cb io_delay;
     ili9341_io_dcx_set_cb dcx_set;
     ili9341_io_transmit_cb io_transmit;
+    
+    bool landscape_orientation;
 };
 
 struct ili9341_obj

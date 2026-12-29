@@ -96,7 +96,7 @@ bool ili9341_init(struct ili9341_obj *obj, struct ili9341_cfg *cfg)
     write_data(obj, false, 0x90); // BOE reference: 0xA4
 
     write_data(obj, true, ILI9341_CMD_MAC);
-    write_data(obj, false, 0xC8); // BOE reference: 0x08
+    write_data(obj, false, cfg->landscape_orientation ? 0x6C : 0xC8); // Landscape orientation
 
     write_data(obj, true, ILI9341_CMD_3GAMMA_EN);
     write_data(obj, false, 0x00);
@@ -114,17 +114,17 @@ bool ili9341_init(struct ili9341_obj *obj, struct ili9341_cfg *cfg)
     write_data(obj, true, ILI9341_CMD_COLUMN_ADDR);
     write_data(obj, false, 0x00);
     write_data(obj, false, 0x00);
-    write_data(obj, false, 0x00);
-    write_data(obj, false, 0xEF);
+    write_data(obj, false, cfg->landscape_orientation ? 0x01 : 0x00);
+    write_data(obj, false, cfg->landscape_orientation ? 0x3F : 0xEF);
     /* Page address set */
     write_data(obj, true, ILI9341_CMD_PAGE_ADDR);
     write_data(obj, false, 0x00);
     write_data(obj, false, 0x00);
-    write_data(obj, false, 0x01);
-    write_data(obj, false, 0x3F);
+    write_data(obj, false, cfg->landscape_orientation ? 0x00: 0x01);
+    write_data(obj, false, cfg->landscape_orientation ? 0xEF: 0x3F);
     
     write_data(obj, true, ILI9341_CMD_INTERFACE);
-    write_data(obj, false, 0x01);
+    write_data(obj, false, cfg->landscape_orientation ? 0x00 : 0x01);
     write_data(obj, false, 0x00); // BOE reference: 0x30
     write_data(obj, false, 0x06); // BOE reference: 0x00
 
