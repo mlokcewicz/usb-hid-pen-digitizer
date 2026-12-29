@@ -17,8 +17,10 @@
 #include <hal.h>
 
 #include <gui_manager.h>
+#include <usb_manager.h>
 
 //------------------------------------------------------------------------------
+/* FreeRTOS hooks */
 
 void vApplicationGetIdleTaskMemory(StaticTask_t **ppxIdleTaskTCBBuffer,
                                    StackType_t **ppxIdleTaskStackBuffer,
@@ -70,6 +72,7 @@ void vAssertCalled(const char *pcFile, unsigned long ulLine)
 }
 
 //------------------------------------------------------------------------------
+/* FreeRTOS real time stats */
 
 void rts_timer_configure(void)
 {
@@ -82,16 +85,7 @@ uint32_t rts_get_time_counter_value(void)
 }
 
 //------------------------------------------------------------------------------
-
-static void ssv_init(void)
-{
-    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
-
-    SEGGER_SYSVIEW_Conf();
-    SEGGER_SYSVIEW_Start();
-}
-
-//------------------------------------------------------------------------------
+/* FreeRTOS / HAL systick integration */
 
 void SysTick_Handler(void)
 {
@@ -106,6 +100,18 @@ void SysTick_Handler(void)
 }
 
 //------------------------------------------------------------------------------
+/* SEGGER System View */
+
+static void ssv_init(void)
+{
+    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+
+    SEGGER_SYSVIEW_Conf();
+    SEGGER_SYSVIEW_Start();
+}
+
+//------------------------------------------------------------------------------
+/* Tasks */
 
 static void stats_task(void *pvParameters)
 {
@@ -128,14 +134,6 @@ static void stats_task(void *pvParameters)
     }
 }
 
-static void ui_task(void *pvParameters)
-{
-    while (1)
-    {
-        gui_manager_process();
-    }
-};
-
 static void led_task(void *pvParameters)
 {
     while (1)
@@ -146,6 +144,14 @@ static void led_task(void *pvParameters)
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
+
+static void ui_task(void *pvParameters)
+{
+    while (1)
+    {
+        gui_manager_process();
+    }
+};
 
 //------------------------------------------------------------------------------
 
@@ -162,7 +168,7 @@ int main()
     hal_init();
 
     xTaskCreate(led_task, "LED", 1024, NULL, 1, NULL);
-    xTaskCreate(ui_task, "UI", 2048, NULL, 1, NULL);
+    xTaskCreate(ui_task, "UI", 2048, NULL, 5, NULL);
     xTaskCreate(stats_task, "STATS", 500, NULL, 1, NULL);
 
     vTaskStartScheduler();

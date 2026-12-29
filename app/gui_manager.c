@@ -32,13 +32,15 @@ lv_obj_t * label;
 
 static void my_flush_cb(lv_display_t *display, const lv_area_t *area, uint8_t *px_map)
 {
-    if (!lv_display_flush_is_last(display)) 
-    {
-        lv_display_flush_ready(display);
-        return;
-    }
+    lv_display_flush_ready(display);
     
-    ltdc_set_frame_buf((uint32_t)px_map, display);
+    // if (!lv_display_flush_is_last(display)) 
+    // {
+    //     lv_display_flush_ready(display);
+    //     return;
+    // }
+    
+    // ltdc_set_frame_buf((uint32_t)px_map, display);
 }
 
 #include <stm32f4xx_hal.h>
@@ -59,6 +61,8 @@ typedef struct __attribute__((packed))
 
 extern USBD_HandleTypeDef hUsbDeviceHS;
 
+lv_obj_t *dot;
+
 static void my_input_read_cb(lv_indev_t * indev, lv_indev_data_t * data)
 {
     uint16_t x = 0;
@@ -67,11 +71,16 @@ static void my_input_read_cb(lv_indev_t * indev, lv_indev_data_t * data)
 
     static uint8_t report[6];
 
-    if (!stmpe811_get_data(&stmpe811_1_obj, &x, &y))
-    {
-        report[1] = 0x00; // Pen up
+    bool touch_detected = false;
 
-        USBD_CUSTOM_HID_SendReport(&hUsbDeviceHS, report, 6);
+    if (!stmpe811_get_data(&stmpe811_1_obj, &touch_detected, &x, &y, false))
+    {
+        if (!touch_detected)
+        {
+            report[1] = 0x00; // Pen up
+            USBD_CUSTOM_HID_SendReport(&hUsbDeviceHS, report, 6);
+        }
+
         return;
     }
     
@@ -81,9 +90,11 @@ static void my_input_read_cb(lv_indev_t * indev, lv_indev_data_t * data)
 
     data->continue_reading = true;
 
-    char buf[100] = {0};
-    sprintf(buf, "X: %ld, Y: %ld      ", data->point.x, data->point.y);
-    lv_label_set_text(label, buf);
+        lv_obj_set_pos(dot, data->point.x, data->point.y);
+
+    // char buf[100] = {0};
+    // sprintf(buf, "X: %ld, Y: %ld      ", data->point.x, data->point.y);
+    // lv_label_set_text(label, buf);
 
     report[0] = 1;
     report[1] = 0x03; // Tip Switch + In Range
@@ -91,7 +102,7 @@ static void my_input_read_cb(lv_indev_t * indev, lv_indev_data_t * data)
     x <<= 3;
     y <<= 3;
 
-    x = (UINT16_MAX >> 1) - x;
+    x = ((UINT16_MAX - 1)  >> 1) - x;
 
     report[2] = x & 0xFF;
     report[3] = x >> 8;
@@ -99,6 +110,9 @@ static void my_input_read_cb(lv_indev_t * indev, lv_indev_data_t * data)
     report[5] = y >> 8;
 
     USBD_CUSTOM_HID_SendReport(&hUsbDeviceHS, report, 6);
+
+
+
 }
 
 //------------------------------------------------------------------------------
@@ -115,25 +129,36 @@ void touch_exti_cb(void)
 
 void ltdc_reg_reloaded(void *arg)
 {
-    lv_display_flush_ready((lv_display_t *)arg);
+    // lv_display_flush_ready((lv_display_t *)arg);
 }
 
 void __unused touch_task(void *indev)
 {
     while (1)
     {
-        if (xSemaphoreTake(touch_semph, 0) == pdTRUE)
+        if (xSemaphoreTake(touch_semph, 20) == pdTRUE)
             {
-                stmpe811_clear_irq(&stmpe811_1_obj);
-    
+                
                 /* Call this anywhere you want to read the input device */
                 lv_lock();
+                while (!stmpe811_clear_irq(&stmpe811_1_obj)) {}; 
                 lv_indev_read(indev);
                 lv_unlock();
             }
     }     
 }
 
+void lv_draw_dma2d_transfer_complete_interrupt_handler(void);
+
+
+void DMA2D_IRQHandler(void)
+{
+    if (DMA2D->ISR & DMA2D_ISR_TCIF)
+    {
+        DMA2D->IFCR = DMA2D_IFCR_CTCIF;
+        lv_draw_dma2d_transfer_complete_interrupt_handler();
+    }
+}
 
 bool gui_manager_init(void)
 {
@@ -146,12 +171,14 @@ bool gui_manager_process(void)
 
     usb_manager_init();
 
-    // while (1) {vTaskDelay(500);};
+    NVIC_SetPriority(DMA2D_IRQn, 6);
+
 
     lv_init();
     lv_tick_set_cb(xTaskGetTickCount);
     lv_display_t *disp = lv_display_create(ILI9341_ACTIVE_WIDTH, ILI9341_ACTIVE_HEIGHT);
-    lv_display_set_buffers(disp, disp_buf1, disp_buf2, sizeof(disp_buf1), LV_DISPLAY_RENDER_MODE_DIRECT);
+    // lv_display_set_buffers(disp, disp_buf1, disp_buf2, sizeof(disp_buf1), LV_DISPLAY_RENDER_MODE_DIRECT);
+    lv_display_set_buffers(disp, disp_buf1, NULL, sizeof(disp_buf1), LV_DISPLAY_RENDER_MODE_DIRECT);
     lv_display_set_flush_cb(disp, my_flush_cb);
 
     /* Polling mode */
@@ -165,20 +192,29 @@ bool gui_manager_process(void)
     label = lv_label_create(lv_screen_active());
     lv_label_set_text(label, "Hello LVGL!");
 
-    lv_obj_t * screen = lv_screen_active();
-    /* Tap a day to select it; use the header arrows to jump between months. */
-    lv_obj_t * calendar = lv_calendar_create(screen);
-    lv_obj_set_size(calendar, 230, 200);
-    lv_obj_set_align(calendar, LV_ALIGN_CENTER);
-    lv_calendar_set_today_year(calendar, 2026);
-    lv_calendar_set_today_month(calendar, 5);
-    lv_calendar_set_today_day(calendar, 15);
-    lv_calendar_set_shown_year(calendar, 2026);
-    lv_calendar_set_shown_month(calendar, 5);
-    lv_calendar_add_header_arrow(calendar);
+dot = lv_obj_create(lv_screen_active());
+
+lv_obj_remove_style_all(dot);
+lv_obj_set_size(dot, 10, 10);
+lv_obj_set_style_bg_color(dot, lv_color_black(), 0);
+lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
+// lv_obj_remove_flag(dot, LV_OBJ_FLAG_CLICKABLE);
+
+    // lv_obj_t * screen = lv_screen_active();
+    // /* Tap a day to select it; use the header arrows to jump between months. */
+    // lv_obj_t * calendar = lv_calendar_create(screen);
+    // lv_obj_set_size(calendar, 230, 200);
+    // lv_obj_set_align(calendar, LV_ALIGN_CENTER);
+    // lv_calendar_set_today_year(calendar, 2026);
+    // lv_calendar_set_today_month(calendar, 5);
+    // lv_calendar_set_today_day(calendar, 15);
+    // lv_calendar_set_shown_year(calendar, 2026);
+    // lv_calendar_set_shown_month(calendar, 5);
+    // lv_calendar_add_header_arrow(calendar);
 
 
-    xTaskCreate(touch_task, "TOUCH", 500, indev, 1, NULL);
+
+    // xTaskCreate(touch_task, "TOUCH", 500, indev, 6, NULL);
 
 
     while (1)
@@ -189,16 +225,16 @@ bool gui_manager_process(void)
         if (time_till_next == LV_NO_TIMER_READY)
             time_till_next = LV_DEF_REFR_PERIOD; /* 33 ms by default in lv_conf.h */
 
-        lv_sleep_ms(time_till_next);
+        // lv_sleep_ms(time_till_next);
         // (void)time_till_next;
 
-        // if (xSemaphoreTake(touch_semph, 0) == pdTRUE)
-        // {
-        //     stmpe811_clear_irq(&stmpe811_1_obj);
+        if (xSemaphoreTake(touch_semph, time_till_next) == pdTRUE)
+        {
+            stmpe811_clear_irq(&stmpe811_1_obj);
 
-        //     /* Call this anywhere you want to read the input device */
-        //     lv_indev_read(indev);
-        // }
+            /* Call this anywhere you want to read the input device */
+            lv_indev_read(indev);
+        }
 
         // vTaskDelay(10);
     }
