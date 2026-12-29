@@ -33,8 +33,6 @@ struct usb_manager_pen_report
 
 USBD_HandleTypeDef hUsbDeviceHS;
 
-#include <gpio.h>
-
 //------------------------------------------------------------------------------
 
 bool usb_manager_init(void)
