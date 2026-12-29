@@ -14,6 +14,22 @@
 
 //------------------------------------------------------------------------------
 
+#define USB_MANAGER_PEN_FLAG_TIP_SWITCH     (1U << 0)
+#define USB_MANAGER_PEN_FLAG_IN_RANGE       (1U << 1)
+#define USB_MANAGER_PEN_FLAG_BARREL_SWITCH  (1U << 2)
+
+//------------------------------------------------------------------------------
+
+struct usb_manager_pen_report
+{
+    uint8_t  report_id;
+    uint8_t  flags;
+    uint16_t x;
+    uint16_t y;
+} __packed;
+
+//------------------------------------------------------------------------------
+
 USBD_HandleTypeDef hUsbDeviceHS;
 
 //------------------------------------------------------------------------------
@@ -34,6 +50,24 @@ bool usb_manager_init(void)
         return false;
 
     return true;
+}
+
+bool usb_manager_send_pos(bool touch_detected, uint16_t x, uint16_t y)
+{
+    struct usb_manager_pen_report report = {0};
+
+    report.report_id = 1;
+    report.flags = touch_detected ? (USB_MANAGER_PEN_FLAG_TIP_SWITCH | USB_MANAGER_PEN_FLAG_IN_RANGE) : 0x00;
+
+    x <<= 3;
+    y <<= 3;
+
+    x = ((UINT16_MAX - 1) >> 1) - x;
+
+    report.x = x;
+    report.y = y;
+
+    return USBD_CUSTOM_HID_SendReport(&hUsbDeviceHS, (uint8_t*)&report, sizeof(report)) == USBD_OK;
 }
 
 //------------------------------------------------------------------------------

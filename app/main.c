@@ -111,6 +111,14 @@ static void ssv_init(void)
 }
 
 //------------------------------------------------------------------------------
+/* Managers IPC */
+
+static void touch_detected_cb(bool touch_detected, uint16_t x, uint16_t y)
+{
+    usb_manager_send_pos(touch_detected, x, y);
+}
+
+//------------------------------------------------------------------------------
 /* Tasks */
 
 static void stats_task(void *pvParameters)
@@ -147,6 +155,8 @@ static void led_task(void *pvParameters)
 
 static void ui_task(void *pvParameters)
 {
+    gui_manager_init(touch_detected_cb);
+
     while (1)
     {
         gui_manager_process();
@@ -167,9 +177,11 @@ int main()
 
     hal_init();
 
+    usb_manager_init();
+
+    xTaskCreate(stats_task, "STATS", 500, NULL, 1, NULL);
     xTaskCreate(led_task, "LED", 1024, NULL, 1, NULL);
     xTaskCreate(ui_task, "UI", 2048, NULL, 5, NULL);
-    xTaskCreate(stats_task, "STATS", 500, NULL, 1, NULL);
 
     vTaskStartScheduler();
 
