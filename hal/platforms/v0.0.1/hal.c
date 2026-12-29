@@ -645,7 +645,14 @@ bool hal_get_touch_data(bool *touch_detected, uint16_t *x, uint16_t *y)
 {
     stmpe811_clear_irq(&stmpe811_1_obj);
 
-    return stmpe811_get_data(&stmpe811_1_obj, touch_detected, x, y, false);
+    /* Flip x and y according to landscape configuration */
+    if (!stmpe811_get_data(&stmpe811_1_obj, touch_detected, y, x, false))
+        return false;
+
+    *x = (1 << 12) - 1 - *x;
+    *y = (1 << 12) - 1 - *y;
+
+    return true;
 }
 
 //------------------------------------------------------------------------------

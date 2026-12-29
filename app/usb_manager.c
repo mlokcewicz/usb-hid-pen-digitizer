@@ -68,13 +68,8 @@ bool usb_manager_send_pos(bool touch_detected, uint16_t x, uint16_t y, bool barr
     if (eraser_sw)
         report.flags = (report.flags & ~USB_MANAGER_PEN_FLAG_TIP_SWITCH) | USB_MANAGER_PEN_FLAG_BARREL_SWITCH;
 
-    x <<= 3;
-    y <<= 3;
-
-    x = ((UINT16_MAX - 1) >> 1) - x;
-
-    report.x = x;
-    report.y = y;
+    report.x = x << 3 | (x >> 9);
+    report.y = y << 3 | (y >> 9);
 
     return USBD_CUSTOM_HID_SendReport(&hUsbDeviceHS, (uint8_t*)&report, sizeof(report)) == USBD_OK;
 }

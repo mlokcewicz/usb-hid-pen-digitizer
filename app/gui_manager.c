@@ -11,13 +11,13 @@
 #include <task.h>
 #include <semphr.h>
 
-#include <hal.h>
-
 #include <lvgl/lvgl.h>
+
+#include <hal.h>
 
 //------------------------------------------------------------------------------
 
-lv_obj_t *label;
+lv_obj_t *label1;
 lv_obj_t *dot;
 
 struct gui_manager_context
@@ -75,16 +75,19 @@ static void my_input_read_cb(lv_indev_t * indev, lv_indev_data_t * data)
 
     bool data_valid = hal_get_touch_data(&touch_detected, &x, &y);
 
+    bool barrel_sw = false;
+    bool eraser_sw = false;
+
     if (data_valid || !touch_detected)
     {
         if (ctx.touch_det_cb)
-            ctx.touch_det_cb(touch_detected || data_valid, x, y);
+            ctx.touch_det_cb(touch_detected || data_valid, x, y, barrel_sw, eraser_sw);
     }
 
     data->continue_reading = data_valid || touch_detected;
     data->state = data_valid ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
-    data->point.x = HAL_DISP_WIDTH - 1 - (HAL_DISP_WIDTH * x >> 12);
-    data->point.y = HAL_DISP_HEIGHT * y >> 12;
+    data->point.x = (HAL_DISP_WIDTH * x >> 12);
+    data->point.y = (HAL_DISP_HEIGHT * y >> 12);
 
     if (data_valid)
         lv_obj_set_pos(dot, data->point.x, data->point.y);
@@ -112,8 +115,8 @@ bool gui_manager_init(gui_manager_touch_detected_cb touch_det_cb)
     /* Update the input device's running mode to LV_INDEV_MODE_EVENT */
     lv_indev_set_mode(ctx.touch_indev, LV_INDEV_MODE_EVENT);
 
-    label = lv_label_create(lv_screen_active());
-    lv_label_set_text(label, "Hello LVGL!");
+    label1 = lv_label_create(lv_screen_active());
+    lv_label_set_text(label1, "Hello LVGL!");
 
     dot = lv_obj_create(lv_screen_active());
 
